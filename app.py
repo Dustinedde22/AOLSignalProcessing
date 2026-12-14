@@ -205,9 +205,10 @@ st.markdown(
         accent-color: #EA580C !important;
     }
 
-    /* Input angka kontras tinggi (mengatasi -webkit-text-fill-color dark mode) */
+    /* Input angka & text input search kontras tinggi */
     [data-testid="stNumberInputContainer"],
     [data-testid="stNumberInputContainer"] > div,
+    [data-testid="stTextInputRootElement"],
     div[data-baseweb="input"],
     div[data-baseweb="input"] > div,
     div[data-baseweb="base-input"] {
@@ -216,13 +217,15 @@ st.markdown(
         box-shadow: none !important;
     }
 
-    [data-testid="stNumberInputContainer"] {
+    [data-testid="stNumberInputContainer"],
+    [data-testid="stTextInputRootElement"] {
         border: 1px solid #94A3B8 !important;
         border-radius: 10px !important;
         overflow: hidden !important;
     }
 
-    [data-testid="stNumberInputContainer"]:focus-within {
+    [data-testid="stNumberInputContainer"]:focus-within,
+    [data-testid="stTextInputRootElement"]:focus-within {
         border-color: #EA580C !important;
         box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.2) !important;
     }
@@ -236,18 +239,20 @@ st.markdown(
 
     [data-testid="stNumberInput"] input,
     [data-testid="stNumberInputField"],
+    [data-testid="stTextInput"] input,
     div[data-baseweb="input"] input {
         color: #0F172A !important;
         -webkit-text-fill-color: #0F172A !important;
         opacity: 1 !important;
         caret-color: #EA580C !important;
-        font-size: 0.9rem !important;
+        font-size: 0.88rem !important;
         font-weight: 600 !important;
-        padding-left: 0.65rem !important;
+        padding-left: 0.7rem !important;
     }
 
     [data-testid="stNumberInput"] input::placeholder,
     [data-testid="stNumberInputField"]::placeholder,
+    [data-testid="stTextInput"] input::placeholder,
     div[data-baseweb="input"] input::placeholder {
         color: #64748B !important;
         -webkit-text-fill-color: #64748B !important;
@@ -331,7 +336,7 @@ st.markdown(
         color: #0F172A !important;
     }
 
-    /* Tabel Contoh & Hasil dengan Horizontal Slide Bar */
+    /* Tabel Contoh & Hasil dengan Horizontal + Vertical Slide Bar */
     .sg-csv-example-box {
         margin-top: 1rem;
         background-color: #F8FAFC;
@@ -344,7 +349,7 @@ st.markdown(
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 0.55rem;
+        margin-bottom: 0.5rem;
     }
 
     .sg-csv-example-title {
@@ -361,28 +366,34 @@ st.markdown(
 
     .sg-table-scroll {
         width: 100%;
+        max-height: 260px;
         overflow-x: auto;
+        overflow-y: auto;
         border: 1px solid #CBD5E1;
         border-radius: 8px;
         background-color: #FFFFFF;
-        padding-bottom: 2px;
     }
 
-    .sg-table-scroll::-webkit-scrollbar {
+    .sg-table-scroll::-webkit-scrollbar,
+    .sg-batch-list::-webkit-scrollbar {
+        width: 7px;
         height: 8px;
     }
 
-    .sg-table-scroll::-webkit-scrollbar-track {
+    .sg-table-scroll::-webkit-scrollbar-track,
+    .sg-batch-list::-webkit-scrollbar-track {
         background: #E2E8F0;
-        border-radius: 0 0 8px 8px;
+        border-radius: 8px;
     }
 
-    .sg-table-scroll::-webkit-scrollbar-thumb {
+    .sg-table-scroll::-webkit-scrollbar-thumb,
+    .sg-batch-list::-webkit-scrollbar-thumb {
         background: #94A3B8;
         border-radius: 999px;
     }
 
-    .sg-table-scroll::-webkit-scrollbar-thumb:hover {
+    .sg-table-scroll::-webkit-scrollbar-thumb:hover,
+    .sg-batch-list::-webkit-scrollbar-thumb:hover {
         background: #EA580C;
     }
 
@@ -394,11 +405,14 @@ st.markdown(
     }
 
     .sg-sample-table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
         background-color: #E2E8F0;
         color: #0F172A;
         font-weight: 700;
         text-align: left;
-        padding: 0.45rem 0.7rem;
+        padding: 0.48rem 0.7rem;
         border-bottom: 1px solid #CBD5E1;
         white-space: nowrap;
     }
@@ -415,23 +429,27 @@ st.markdown(
         border-bottom: none;
     }
 
-    /* Kartu ringkasan prediksi batch per sampel */
+    /* Kartu ringkasan prediksi batch per sampel dengan vertical scroll */
     .sg-batch-list {
         display: flex;
         flex-direction: column;
-        gap: 0.55rem;
-        margin-bottom: 1rem;
+        gap: 0.5rem;
+        max-height: 235px;
+        overflow-y: auto;
+        padding-right: 0.35rem;
+        margin-bottom: 0.95rem;
     }
 
     .sg-batch-card {
         background-color: #F8FAFC;
         border: 1px solid #94A3B8;
         border-radius: 12px;
-        padding: 0.72rem 0.95rem;
+        padding: 0.68rem 0.9rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 0.75rem;
+        flex-shrink: 0;
     }
 
     .sg-batch-left {
@@ -615,6 +633,8 @@ for feat in FEATURE_COLS:
 
 if "result" not in st.session_state:
     st.session_state.result = None
+if "batch_sample_search" not in st.session_state:
+    st.session_state.batch_sample_search = ""
 
 
 def fill_preset_tc():
@@ -624,8 +644,42 @@ def fill_preset_tc():
 
 def reset_all():
     st.session_state.result = None
+    st.session_state.batch_sample_search = ""
     for feat in FEATURE_COLS:
         st.session_state[f"inp_{feat}"] = None
+
+
+def parse_sample_search(query: str, total_rows: int):
+    """Mengembalikan daftar indeks 0-based berdasarkan pencarian nomor sampel (mis. '15', '1, 5, 10', atau '10-25')."""
+    cleaned = query.strip()
+    if not cleaned:
+        return list(range(total_rows)), None
+
+    selected = set()
+    parts = [p.strip().lstrip("#") for p in cleaned.split(",") if p.strip()]
+    for part in parts:
+        if "-" in part:
+            bounds = [b.strip().lstrip("#") for b in part.split("-", 1)]
+            if len(bounds) == 2 and bounds[0].isdigit() and bounds[1].isdigit():
+                start_idx, end_idx = int(bounds[0]), int(bounds[1])
+                if start_idx > end_idx:
+                    start_idx, end_idx = end_idx, start_idx
+                for s in range(start_idx, end_idx + 1):
+                    if 1 <= s <= total_rows:
+                        selected.add(s - 1)
+            else:
+                return [], f"Format pencarian tidak valid. Gunakan angka sampel (1–{total_rows}), contoh: 15 atau 10-25."
+        elif part.isdigit():
+            s = int(part)
+            if 1 <= s <= total_rows:
+                selected.add(s - 1)
+        else:
+            return [], f"Format pencarian tidak valid. Gunakan angka sampel (1–{total_rows}), contoh: 15 atau 10-25."
+
+    if not selected:
+        return [], f"Sampel tidak ditemukan. Masukkan nomor sampel antara 1 sampai {total_rows}."
+
+    return sorted(selected), None
 
 
 def extract_features_from_signal(raw_sig: np.ndarray) -> dict:
@@ -667,6 +721,7 @@ def run_inference(df_input: pd.DataFrame):
     X = df_input[FEATURE_COLS]
     preds = rf.predict(X)
     probas = rf.predict_proba(X)
+    st.session_state.batch_sample_search = ""
     st.session_state.result = {
         "df": df_input.copy(),
         "preds": preds,
@@ -895,47 +950,73 @@ with col_right:
                         unsafe_allow_html=True,
                     )
             else:
+                total_samples = len(preds)
                 st.markdown('<div class="sg-kicker-orange">HASIL PREDIKSI BATCH</div>', unsafe_allow_html=True)
-                st.markdown(
-                    f'<p class="sg-panel-title" style="margin-bottom:0.85rem;">{len(preds)} sampel diprediksi</p>',
-                    unsafe_allow_html=True,
-                )
 
-                cards_html = '<div class="sg-batch-list">'
-                for idx_row, (pred_item, prob_row) in enumerate(zip(preds, probas), start=1):
-                    top_conf = float(np.max(prob_row)) * 100
-                    sorted_probs = sorted(zip(rf.classes_, prob_row), key=lambda x: x[1], reverse=True)
-                    prob_summary = " · ".join(f"{c}: {p * 100:.1f}%" for c, p in sorted_probs)
-                    cards_html += (
-                        f'<div class="sg-batch-card">'
-                        f'  <div class="sg-batch-left">'
-                        f'    <span class="sg-batch-idx">#{idx_row}</span>'
-                        f'    <div>'
-                        f'      <div class="sg-batch-pred">Kelas {pred_item}</div>'
-                        f'      <div class="sg-batch-probs">{prob_summary}</div>'
-                        f'    </div>'
-                        f'  </div>'
-                        f'  <span class="sg-conf-badge">{top_conf:.2f}%</span>'
-                        f'</div>'
+                head_l, head_r = st.columns([1.4, 1.6], vertical_alignment="center")
+                with head_l:
+                    st.markdown(
+                        f'<p class="sg-panel-title" style="margin:0;">{total_samples} sampel diprediksi</p>',
+                        unsafe_allow_html=True,
                     )
-                cards_html += "</div>"
-                st.markdown(cards_html, unsafe_allow_html=True)
+                with head_r:
+                    search_query = st.text_input(
+                        "Cari nomor sampel",
+                        placeholder=f"Cari sampel ke- (1–{total_samples})...",
+                        label_visibility="collapsed",
+                        key="batch_sample_search",
+                    )
 
+                # Susun DataFrame lengkap terlebih dahulu
                 pred_front = pd.DataFrame({
-                    "Sampel": np.arange(1, len(preds) + 1),
+                    "Sampel": np.arange(1, total_samples + 1),
                     "Prediksi": preds,
                     "Confidence (%)": np.round(np.max(probas, axis=1) * 100, 2),
                 })
                 for i, c in enumerate(rf.classes_):
                     pred_front[f"Prob_{c}"] = np.round(probas[:, i], 4)
 
-                out_df = pd.concat([pred_front, res["df"].reset_index(drop=True)], axis=1)
+                full_out_df = pd.concat([pred_front, res["df"].reset_index(drop=True)], axis=1)
 
-                st.markdown(render_scrollable_table(out_df), unsafe_allow_html=True)
+                # Filter indeks berdasarkan pencarian nomor sampel
+                matched_indices, search_err = parse_sample_search(search_query, total_samples)
+
+                if search_err:
+                    st.warning(search_err)
+                else:
+                    if search_query.strip():
+                        st.caption(f"Menampilkan {len(matched_indices)} dari {total_samples} sampel")
+
+                    cards_html = '<div class="sg-batch-list">'
+                    for idx_0 in matched_indices:
+                        sample_num = idx_0 + 1
+                        pred_item = preds[idx_0]
+                        prob_row = probas[idx_0]
+                        top_conf = float(np.max(prob_row)) * 100
+                        sorted_probs = sorted(zip(rf.classes_, prob_row), key=lambda x: x[1], reverse=True)
+                        prob_summary = " · ".join(f"{c}: {p * 100:.1f}%" for c, p in sorted_probs)
+                        cards_html += (
+                            f'<div class="sg-batch-card">'
+                            f'  <div class="sg-batch-left">'
+                            f'    <span class="sg-batch-idx">#{sample_num}</span>'
+                            f'    <div>'
+                            f'      <div class="sg-batch-pred">Kelas {pred_item}</div>'
+                            f'      <div class="sg-batch-probs">{prob_summary}</div>'
+                            f'    </div>'
+                            f'  </div>'
+                            f'  <span class="sg-conf-badge">{top_conf:.2f}%</span>'
+                            f'</div>'
+                        )
+                    cards_html += "</div>"
+                    st.markdown(cards_html, unsafe_allow_html=True)
+
+                    filtered_df = full_out_df.iloc[matched_indices]
+                    st.markdown(render_scrollable_table(filtered_df), unsafe_allow_html=True)
+
                 st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
                 st.download_button(
-                    "Unduh Hasil CSV",
-                    data=out_df.to_csv(index=False).encode("utf-8"),
+                    f"Unduh Hasil CSV ({total_samples} sampel)",
+                    data=full_out_df.to_csv(index=False).encode("utf-8"),
                     file_name="hasil_klasifikasi_seismik.csv",
                     mime="text/csv",
                 )
