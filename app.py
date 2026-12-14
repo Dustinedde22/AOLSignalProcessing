@@ -683,16 +683,24 @@ def parse_sample_search(query: str, total_rows: int):
 
 
 def extract_features_from_signal(raw_sig: np.ndarray) -> dict:
+    """Ekstraksi 10 fitur dengan pemotongan peak-window (argmax) dan normalisasi amplitudo."""
     fs = SETTINGS["FS"]
     win = SETTINGS["WIN"]
     lowcut, highcut = SETTINGS["band"]
 
     sig = np.asarray(raw_sig, dtype=float).flatten()
-    sig = sig[:win] if len(sig) >= win else np.pad(sig, (0, win - len(sig)))
-
     sig = signal.detrend(sig)
     sos = signal.butter(4, [lowcut, highcut], btype="bandpass", fs=fs, output="sos")
     x = signal.sosfiltfilt(sos, sig)
+
+    if len(x) > win:
+        peak = int(np.argmax(np.abs(x)))
+        start = max(0, min(peak - win // 2, len(x) - win))
+        x = x[start : start + win]
+    elif len(x) < win:
+        x = np.pad(x, (0, win - len(x)))
+
+    x = x / (np.max(np.abs(x)) + 1e-12)
 
     rms = float(np.sqrt(np.mean(x ** 2)))
     kurt = float(stats.kurtosis(x))
@@ -836,7 +844,7 @@ with col_left:
             col_names_str = ", ".join(FEATURE_COLS)
             st.markdown('<p class="sg-panel-title">Unggah berkas CSV</p>', unsafe_allow_html=True)
             st.markdown(
-                f'<p class="sg-panel-sub" style="margin-bottom: 1rem;">Mendukung tabel 10 fitur (<span class="sg-col-list">{col_names_str}</span>) atau sinyal mentah 1 kolom (1000 sampel).</p>',
+                f'<p class="sg-panel-sub" style="margin-bottom: 1rem;">Mendukung tabel 10 fitur (<span class="sg-col-list">{col_names_str}</span>) atau sinyal mentah 1 kolom (1000–6000 sampel).</p>',
                 unsafe_allow_html=True,
             )
             uploaded = st.file_uploader("Pilih file CSV", type=["csv"], label_visibility="collapsed")
