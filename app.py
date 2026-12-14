@@ -34,12 +34,20 @@ st.markdown(
     /* Kotak utama (Main Box) */
     .block-container {
         max-width: 1080px !important;
-        margin: 2.2rem auto 3rem auto !important;
+        margin: 1.5rem auto 2.5rem auto !important;
         background-color: #CBD5E1 !important;
         border: 1px solid #94A3B8 !important;
         border-radius: 24px !important;
-        padding: 2.2rem 2.4rem 2.4rem 2.4rem !important;
+        padding: 1.8rem 2rem 2.2rem 2rem !important;
         box-shadow: 0 22px 48px rgba(15, 23, 42, 0.35) !important;
+    }
+
+    @media (max-width: 768px) {
+        .block-container {
+            margin: 0.75rem 0.5rem 1.8rem 0.5rem !important;
+            padding: 1.15rem 1rem 1.4rem 1rem !important;
+            border-radius: 18px !important;
+        }
     }
 
     /* Panel dalam (kiri & kanan) */
@@ -48,8 +56,15 @@ st.markdown(
         background-color: #E2E8F0 !important;
         border: 1px solid #94A3B8 !important;
         border-radius: 16px !important;
-        padding: 1.4rem 1.5rem !important;
+        padding: 1.3rem 1.4rem !important;
         box-shadow: none !important;
+    }
+
+    @media (max-width: 768px) {
+        [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > div:first-child .sg-panel-anchor),
+        [data-testid="stVerticalBlockBorderWrapper"]:has(> [data-testid="stVerticalBlock"] > div:first-child .sg-panel-anchor) {
+            padding: 1rem 0.95rem !important;
+        }
     }
 
     .sg-panel-anchor {
@@ -130,6 +145,20 @@ st.markdown(
         margin: 0.2rem 0 0 0 !important;
     }
 
+    .sg-spec-wrap {
+        text-align: right;
+    }
+
+    @media (max-width: 768px) {
+        .sg-spec-wrap {
+            text-align: left !important;
+            margin-top: 0.35rem;
+        }
+        .sg-app-title {
+            font-size: 1.2rem !important;
+        }
+    }
+
     .sg-spec-chip {
         display: inline-block;
         background-color: #E2E8F0;
@@ -179,6 +208,7 @@ st.markdown(
     /* Radio Pill Mode (Abu-abu & Oranye saat aktif) */
     div[data-testid="stRadio"] > div {
         flex-direction: row !important;
+        flex-wrap: wrap !important;
         gap: 0.5rem !important;
     }
     div[data-testid="stRadio"] label {
@@ -291,7 +321,7 @@ st.markdown(
         background-color: #F8FAFC !important;
         border: 1.5px dashed #94A3B8 !important;
         border-radius: 12px !important;
-        padding: 1.15rem !important;
+        padding: 1rem !important;
     }
 
     [data-testid="stFileUploaderDropzoneInstructions"] span,
@@ -349,6 +379,7 @@ st.markdown(
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 0.5rem;
         margin-bottom: 0.5rem;
     }
 
@@ -362,13 +393,15 @@ st.markdown(
         font-size: 0.72rem;
         font-weight: 700;
         color: #C2410C;
+        white-space: nowrap;
     }
 
     .sg-table-scroll {
         width: 100%;
-        max-height: 260px;
+        max-height: 240px;
         overflow-x: auto;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         border: 1px solid #CBD5E1;
         border-radius: 8px;
         background-color: #FFFFFF;
@@ -429,33 +462,36 @@ st.markdown(
         border-bottom: none;
     }
 
-    /* Kartu ringkasan prediksi batch per sampel dengan vertical scroll */
+    /* Kartu ringkasan prediksi batch per sampel dengan vertical scroll & mobile-safe wrap */
     .sg-batch-list {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
-        max-height: 235px;
+        max-height: 250px;
         overflow-y: auto;
-        padding-right: 0.35rem;
-        margin-bottom: 0.95rem;
+        -webkit-overflow-scrolling: touch;
+        padding-right: 0.25rem;
+        margin-bottom: 0.9rem;
     }
 
     .sg-batch-card {
         background-color: #F8FAFC;
         border: 1px solid #94A3B8;
         border-radius: 12px;
-        padding: 0.68rem 0.9rem;
+        padding: 0.68rem 0.85rem;
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 0.75rem;
-        flex-shrink: 0;
+        gap: 0.55rem;
     }
 
     .sg-batch-left {
         display: flex;
-        align-items: center;
-        gap: 0.65rem;
+        align-items: flex-start;
+        gap: 0.6rem;
+        min-width: 0;
+        flex: 1 1 200px;
     }
 
     .sg-batch-idx {
@@ -463,8 +499,9 @@ st.markdown(
         font-weight: 700;
         color: #334155;
         background-color: #E2E8F0;
-        padding: 0.22rem 0.52rem;
+        padding: 0.22rem 0.5rem;
         border-radius: 6px;
+        flex-shrink: 0;
     }
 
     .sg-batch-pred {
@@ -474,9 +511,10 @@ st.markdown(
     }
 
     .sg-batch-probs {
-        font-size: 0.76rem;
+        font-size: 0.75rem;
         color: #475569;
-        margin-top: 0.12rem;
+        margin-top: 0.14rem;
+        word-break: break-word;
     }
 
     /* Tombol Sekunder (Abu-abu) & Utama (Oranye) */
@@ -517,7 +555,7 @@ st.markdown(
 
     /* Area Empty State di dalam kotak kanan */
     .sg-empty-zone {
-        min-height: 415px;
+        min-height: 360px;
         background-color: #F8FAFC;
         border: 1.5px dashed #94A3B8;
         border-radius: 12px;
@@ -526,7 +564,7 @@ st.markdown(
         align-items: center;
         justify-content: center;
         text-align: center;
-        padding: 2rem 1.5rem;
+        padding: 2rem 1.25rem;
     }
 
     .sg-empty-icon {
@@ -549,9 +587,9 @@ st.markdown(
         background: #FFF7ED;
         color: #C2410C !important;
         border: 1px solid #FB923C;
-        padding: 0.34rem 0.8rem;
+        padding: 0.3rem 0.75rem;
         border-radius: 999px;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 700;
     }
 
@@ -779,7 +817,7 @@ with h_left:
     )
 with h_right:
     st.markdown(
-        f'<div style="text-align:right;"><span class="sg-spec-chip">{SETTINGS["FS"]} Hz · {SETTINGS["WIN"]} Sampel · {SETTINGS["band"][0]}–{SETTINGS["band"][1]} Hz</span></div>',
+        f'<div class="sg-spec-wrap"><span class="sg-spec-chip">{SETTINGS["FS"]} Hz · {SETTINGS["WIN"]} Sampel · {SETTINGS["band"][0]}–{SETTINGS["band"][1]} Hz</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -806,7 +844,7 @@ with tb_right:
         with b_rs:
             st.button("Reset", on_click=reset_all, use_container_width=True)
 
-st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height: 0.85rem;'></div>", unsafe_allow_html=True)
 
 # --- AREA KERJA 2 KOLOM DI DALAM KOTAK UTAMA ---
 col_left, col_right = st.columns([1.2, 1.6], gap="large")
@@ -844,7 +882,7 @@ with col_left:
             col_names_str = ", ".join(FEATURE_COLS)
             st.markdown('<p class="sg-panel-title">Unggah berkas CSV</p>', unsafe_allow_html=True)
             st.markdown(
-                f'<p class="sg-panel-sub" style="margin-bottom: 1rem;">Mendukung tabel 10 fitur (<span class="sg-col-list">{col_names_str}</span>) atau sinyal mentah 1 kolom (1000–6000 sampel).</p>',
+                f'<p class="sg-panel-sub" style="margin-bottom: 0.9rem;">Mendukung tabel 10 fitur (<span class="sg-col-list">{col_names_str}</span>) atau sinyal mentah 1 kolom (1000–6000 sampel).</p>',
                 unsafe_allow_html=True,
             )
             uploaded = st.file_uploader("Pilih file CSV", type=["csv"], label_visibility="collapsed")
@@ -960,8 +998,9 @@ with col_right:
             else:
                 total_samples = len(preds)
                 st.markdown('<div class="sg-kicker-orange">HASIL PREDIKSI BATCH</div>', unsafe_allow_html=True)
+                st.success(f"Prediksi selesai untuk {total_samples} sampel. Gulir ke bawah untuk melihat hasil.")
 
-                head_l, head_r = st.columns([1.4, 1.6], vertical_alignment="center")
+                head_l, head_r = st.columns([1.2, 1.8], vertical_alignment="center")
                 with head_l:
                     st.markdown(
                         f'<p class="sg-panel-title" style="margin:0;">{total_samples} sampel diprediksi</p>',
