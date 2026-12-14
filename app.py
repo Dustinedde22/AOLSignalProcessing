@@ -31,7 +31,7 @@ st.markdown(
         background-color: transparent !important;
     }
 
-    /* Kotak utama (Main Box) dibuat abu-abu lebih gelap */
+    /* Kotak utama (Main Box) */
     .block-container {
         max-width: 1080px !important;
         margin: 2.2rem auto 3rem auto !important;
@@ -205,7 +205,7 @@ st.markdown(
         accent-color: #EA580C !important;
     }
 
-    /* Input angka bersih tanpa hitam */
+    /* Input angka kontras tinggi (mengatasi -webkit-text-fill-color dark mode) */
     [data-testid="stNumberInputContainer"],
     [data-testid="stNumberInputContainer"] > div,
     div[data-baseweb="input"],
@@ -234,15 +234,24 @@ st.markdown(
         border-radius: 0 !important;
     }
 
+    [data-testid="stNumberInput"] input,
+    [data-testid="stNumberInputField"],
     div[data-baseweb="input"] input {
         color: #0F172A !important;
-        font-size: 0.88rem !important;
-        font-weight: 500 !important;
+        -webkit-text-fill-color: #0F172A !important;
+        opacity: 1 !important;
+        caret-color: #EA580C !important;
+        font-size: 0.9rem !important;
+        font-weight: 600 !important;
         padding-left: 0.65rem !important;
     }
 
+    [data-testid="stNumberInput"] input::placeholder,
+    [data-testid="stNumberInputField"]::placeholder,
     div[data-baseweb="input"] input::placeholder {
         color: #64748B !important;
+        -webkit-text-fill-color: #64748B !important;
+        opacity: 1 !important;
         font-weight: 400 !important;
     }
 
